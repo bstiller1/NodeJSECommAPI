@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Store</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="shop-container">
+        <h3>Our Store</h3>
+        <div class="products">
+          <div
+            v-for="product in products"
+            :key="product.id"
+            class="product-card"
+          >
+            <h4>{{ product.name }}</h4>
+            <p>${{ product.price }}</p>
+            <button @click="addToCart(product)">Add to Cart</button>
+          </div>
+        </div>
+        <hr />
+        <div class="cart">
+          <h4>Your Cart ({{ cartCount }} items)</h4>
+          <button @click="checkout">Checkout</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            products: [],
+            cart: [],
+            userId: 1,
+          };
+        },
+        computed: {
+          cartCount() {
+            // returns total quantity of items in cart
+            return this.cart.length;
+          },
+        },
+        methods: {
+          async fetchProducts() {
+            try {
+              // localhost server should be running on port 3000
+              const response = await axios.get(
+                "http://localhost:3000/api/productsapi/products",
+              );
+              this.products = response.data;
+            } catch (e) {
+              console.warn(
+                "Backend not found. Using Dummy Data for demonstration.",
+              );
+              this.products = [
+                { id: 1, name: "Sample Item A", price: 25 },
+                { id: 2, name: "Sample Item B", price: 50 },
+              ];
+            }
+          },
+          async addToCart(product) {
+            try {
+              await axios("http://localhost:3000/api/cart", {
+                user_id: this.userId,
+                product_id: this.productId,
+                quantity: 1,
+              });
+              this.cart.push(product);
+              alert(`${product.name} added to cart!`);
+            } catch (error) {
+              // Fallback if server is not running
+              this.cart.push(product);
+              console.error("Post failed, but updated UI for demo.");
+            }
+          },
+          checkout() {
+            window.href = `http:/loclhost/process_order.php?user_id?${this.userId}`;
+          },
+        },
+        mounter() {
+          this.fetchProducts();
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>
